@@ -22,6 +22,10 @@ const RUTAS_PUBLICAS = [
   // /login, el navegador recibe HTML donde esperaba JSON y la opcion de
   // instalar simplemente no aparece, sin ningun error visible.
   "/manifest-asa.json",
+  // El navegador pide el manifiesto SIN cookies, aunque haya sesión: si el
+  // middleware lo manda a /login, recibe HTML y la app del CRM no se instala.
+  "/manifest-crm.json",
+  "/push-listener.js",
   "/asa/chequeo",
   "/sw.js",
 ];
@@ -112,6 +116,6 @@ export function middleware(request) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.png|.*\\.jpg|.*\\.svg|.*\\.ico|sw\\.js|workbox-.*\\.js|manifest\\.json).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.png|.*\\.jpg|.*\\.svg|.*\\.ico|sw\\.js|workbox-.*\\.js|push-listener\\.js|manifest.*\\.json).*)",
   ],
 };

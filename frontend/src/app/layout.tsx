@@ -166,6 +166,81 @@ function loginQueCorresponde(pathname: string) {
   return esZonaAloha(pathname) ? "/aloha/login" : "/login";
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Encabezado PWA — va en TODAS las pantallas
+//
+// Antes solo lo tenían las rutas públicas. En el CRM con sesión (Car Wash,
+// Dashboard, Órdenes…) la página salía sin <head>: sin manifiesto, sin ícono
+// y sin registrar el service worker. Chrome no encontraba nada que instalar y
+// decía "This app cannot be installed", ofreciendo solo un acceso directo.
+//
+// Cada zona instala su propia app (manifiesto con `id` distinto):
+//   /cliente*        → app del cliente   (manifest.json)
+//   /asa/chequeo*    → chequeo de flota  (manifest-asa.json)
+//   todo lo demás    → SAS CRM, para el personal (manifest-crm.json)
+// ─────────────────────────────────────────────────────────────────────────────
+function marcaDe(pathname: string) {
+  const aloha = esZonaAloha(pathname);
+  const asa = esZonaChequeoASA(pathname);
+  const cliente = pathname === "/cliente" || pathname.startsWith("/cliente/");
+  return {
+    titulo:     asa ? "Chequeo de Flota ASA" : aloha ? "Aloha Perfume Store" : cliente ? "Sólido Auto Servicio" : "SAS CRM — Sólido Auto Servicio",
+    colorTema:  asa ? "#0b1220" : aloha ? "#fdf2f8" : "#080c14",
+    icono:      asa ? "/icon-asa-180.png" : aloha ? "/logo-aloha.png" : "/apple-touch-icon.png",
+    manifiesto: asa ? "/manifest-asa.json" : cliente ? "/manifest.json" : "/manifest-crm.json",
+    tituloApp:  asa ? "Chequeo ASA" : aloha ? "Aloha" : cliente ? "Sólido Auto" : "SAS CRM",
+  };
+}
+
+function HeadPWA({ pathname }: { pathname: string }) {
+  const m = marcaDe(pathname);
+  return (
+    <head>
+      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+      <meta name="mobile-web-app-capable" content="yes" />
+      {/* La que iOS mira de verdad para abrir a pantalla completa. */}
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+      <meta name="apple-mobile-web-app-title" content={m.tituloApp} />
+      <link rel="manifest" href={m.manifiesto} />
+      <meta name="theme-color" content={m.colorTema} />
+      <link rel="apple-touch-icon" href={m.icono} />
+      <link rel="icon" href="/favicon.ico" sizes="any" />
+      <title>{m.titulo}</title>
+      {/* El evento de instalación se dispara una sola vez y muy temprano. Este
+          script corre en el <head>, lo guarda y avisa a quien lo necesite. */}
+      <script dangerouslySetInnerHTML={{ __html: `
+        (function () {
+          window.__asaInstalador = window.__asaInstalador || null;
+          window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__asaInstalador = e;
+            window.dispatchEvent(new Event('asa-instalable'));
+          });
+          window.addEventListener('appinstalled', function () {
+            window.__asaInstalador = null;
+            window.dispatchEvent(new Event('asa-instalada'));
+          });
+        })();
+      ` }} />
+    </head>
+  );
+}
+
+/**
+ * Registra el service worker (notificaciones push, caché e instalación).
+ * Antes era un <script> dentro del <body>: cuando React pinta la página en el
+ * navegador esos scripts no se ejecutan, y además esperaba el evento `load`,
+ * que muchas veces ya había pasado. En el CRM no se registraba nunca.
+ */
+function RegistrarSW() {
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js").catch(err => console.warn("SW no registrado:", err));
+  }, []);
+  return null;
+}
+
 export default function RootLayout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -247,74 +322,12 @@ export default function RootLayout({ children }) {
   // el servidor, y estas rutas no miran la sesion.
 // Para rutas públicas (login y cliente) agrega los meta tags PWA:
 if (esPublica) {
-  // La puerta de Aloha se identifica como Aloha hasta en la pestaña del
-  // navegador y en el color de la barra del teléfono. Si heredara el azul y el
-  // logo del taller, la separación se rompería en el primer detalle que mira
-  // el usuario.
-  // Tres marcas distintas viviendo en la misma app. El chequeo de flota tiene
-  // manifiesto propio (`manifest-asa.json`) y no el general: sin eso, el
-  // conductor que instala la app termina con un icono de Sólido Auto que abre
-  // en /cliente — que es el `start_url` del manifiesto del taller — en vez de
-  // en su parte diario.
-  const marcaAloha = esZonaAloha(pathname);
-  const marcaASA   = esZonaChequeoASA(pathname);
-  const titulo     = marcaASA ? "Chequeo de Flota ASA"
-                   : marcaAloha ? "Aloha Perfume Store"
-                   : "Sólido Auto Servicio";
-  const colorTema  = marcaASA ? "#0b1220" : marcaAloha ? "#fdf2f8" : "#080c14";
-  const icono      = marcaASA ? "/icon-asa-180.png"
-                   : marcaAloha ? "/logo-aloha.png"
-                   : "/logo-512-512.png";
-  const manifiesto = marcaASA ? "/manifest-asa.json" : "/manifest.json";
-  const tituloApp  = marcaASA ? "Chequeo ASA" : marcaAloha ? "Aloha" : "Sólido Auto";
-
   return (
-  <html lang="es">
-  <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-        <meta name="mobile-web-app-capable" content="yes" />
-        {/* La que iOS mira de verdad para abrir a pantalla completa.
-            Sin ella, el icono en el iPhone abre Safari con su barra. */}
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content={tituloApp} />
-        <link rel="manifest" href={manifiesto} />
-
-        <meta name="theme-color" content={colorTema} />
-
-        <link rel="apple-touch-icon" href={icono} />
-        <link rel="icon" href={icono} />
-        <title>{titulo}</title>
-        {/* El evento de instalacion se dispara una sola vez y muy temprano —
-            normalmente antes de que React monte nada. Si nadie lo escucha en ese
-            momento, se pierde y el boton de instalar no aparece jamas. Este
-            script corre en el <head>, lo guarda, y avisa a quien lo necesite. */}
-        <script dangerouslySetInnerHTML={{ __html: `
-          (function () {
-            window.__asaInstalador = window.__asaInstalador || null;
-            window.addEventListener('beforeinstallprompt', function (e) {
-              e.preventDefault();
-              window.__asaInstalador = e;
-              window.dispatchEvent(new Event('asa-instalable'));
-            });
-            window.addEventListener('appinstalled', function () {
-              window.__asaInstalador = null;
-              window.dispatchEvent(new Event('asa-instalada'));
-            });
-          })();
-        ` }} />
-      </head>
+    <html lang="es">
+      <HeadPWA pathname={pathname} />
       <body style={{ margin: 0, fontFamily: "Arial, sans-serif" }}>
         {children}
-        <script dangerouslySetInnerHTML={{
-          __html: `
-            if ('serviceWorker' in navigator) {
-              window.addEventListener('load', function() {
-                navigator.serviceWorker.register('/sw.js');
-              });
-            }
-          `
-        }} />
+        <RegistrarSW />
       </body>
     </html>
   );
@@ -322,6 +335,7 @@ if (esPublica) {
 
   if (!listo) return (
     <html lang="es">
+      <HeadPWA pathname={pathname} />
       <body style={{ margin: 0, background: "#f5f7fb" }} />
     </html>
   );
@@ -330,10 +344,9 @@ if (esPublica) {
 
   if (!usuario) return (
     <html lang="es">
+      <HeadPWA pathname={pathname} />
       <body style={{ margin: 0, background: "#f5f7fb" }} />
-   
-
- </html>
+    </html>
   );
 
   const iniciales = usuario.nombre
@@ -351,7 +364,9 @@ if (esPublica) {
 
   return (
     <html lang="es">
+      <HeadPWA pathname={pathname} />
       <body style={{ margin: 0, fontFamily: "Arial, sans-serif", display: "flex", minHeight: "100vh", background: "#f5f7fb", fontSize: 15 }}>
+        <RegistrarSW />
 
         {/* ── SIDEBAR ─────────────────────────────────────────────────────────── */}
         <aside style={{

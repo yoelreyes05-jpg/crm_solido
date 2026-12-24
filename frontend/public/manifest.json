@@ -1,14 +1,24 @@
 {
+  "id": "/cliente",
   "name": "Sólido Auto Servicio",
   "short_name": "Sólido Auto",
   "description": "Consulta precios y estatus de tu vehículo",
   "start_url": "/cliente",
   "scope": "/",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "background_color": "#080c14",
   "theme_color": "#080c14",
   "lang": "es",
+  "dir": "ltr",
+  "categories": [
+    "auto",
+    "lifestyle"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
@@ -34,14 +44,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "/logo-512-512.png?v=sas",
-      "sizes": "512x512",
-      "type": "image/png",
-      "form_factor": "narrow"
     }
   ]
 }
