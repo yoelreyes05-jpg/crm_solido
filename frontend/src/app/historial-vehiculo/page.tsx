@@ -260,7 +260,7 @@ function imprimirExpedienteHistorial(h: any, detalleCompleto: any, manoDeObraDet
     ac:"A/C",limpieza:"Limpieza",prueba_ruta:"Prueba ruta",trabajo_ok:"Trabajo 100%",
   };
 
-  const logoUrl = typeof window !== "undefined" ? window.location.origin + "/logo.png" : "/logo.png";
+  const logoUrl = typeof window !== "undefined" ? window.location.origin + "/logo-horizontal.png" : "/logo-horizontal.png";
 
   // Helpers compactos
   const ST = (ico: string, t: string) =>
@@ -454,7 +454,7 @@ function imprimirExpedienteHistorial(h: any, detalleCompleto: any, manoDeObraDet
 <!-- CABECERA compacta -->
 <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111827;padding-bottom:8px;margin-bottom:8px">
   <div style="display:flex;align-items:center;gap:10px">
-    <img src="${logoUrl}" alt="Logo" style="height:40px;max-width:120px;object-fit:contain;border-radius:4px" onerror="this.style.display='none'"/>
+    <img src="${logoUrl}" alt="Logo" style="height:48px;max-width:190px;object-fit:contain" onerror="this.style.display='none'"/>
     <div>
       <div style="font-size:13px;font-weight:900;line-height:1.2">SÓLIDO AUTO SERVICIO</div>
       <div style="font-size:9px;color:#6b7280">Mecánica &amp; Detallado · Tel: 849-569-2027 · Santo Domingo, RD</div>

@@ -125,7 +125,7 @@ function generarHTML(
     .cabecera{display:flex;justify-content:space-between;align-items:flex-start;
       border-bottom:3px solid #111;padding-bottom:18px;margin-bottom:20px;gap:24px;}
     .cab-empresa{flex:1.2;}
-    .cab-empresa img{height:56px;margin-bottom:8px;object-fit:contain;}
+    .cab-empresa img{height:60px;max-width:230px;margin-bottom:8px;object-fit:contain;}
     .empresa-nombre{font-size:18px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;line-height:1.2;}
     .empresa-meta{font-size:12px;color:#555;margin-top:6px;line-height:1.8;}
     .cab-doc{flex:1;text-align:right;border-left:2px solid #f0f0f0;padding-left:20px;}

@@ -29,7 +29,7 @@ const DEFAULTS: EmpresaData = {
   telefono: "849-569-2027",
   email:    "",
   direccion: "",
-  logo:     "/logo.png",
+  logo:     "/logo-horizontal.png",
   whatsapp: "18495692027",
   cargando: true,
 };
