@@ -90,7 +90,7 @@ function imprimirDiagnostico(orden: any, cliente: any, vehiculo: any, diag: any)
     .map((l: string) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #eee;font-size:14px">✔ ${l.trim()}</td><td style="padding:10px 12px;border-bottom:1px solid #eee;text-align:right;font-size:14px">—</td></tr>`)
     .join("") || `<tr><td style="padding:10px 12px;border-bottom:1px solid #eee;font-size:14px">Servicios Profesionales de Mano de Obra</td><td style="padding:10px 12px;border-bottom:1px solid #eee;text-align:right;font-size:14px">RD$ ${manoObra.toLocaleString("es-DO",{minimumFractionDigits:2})}</td></tr>`;
   const numeroOrden = orden.numero_orden || `OT-${String(orden.id).padStart(4,"0")}`;
-  const logoUrl     = typeof window !== "undefined" ? window.location.origin + "/logo.png" : "/logo.png";
+  const logoUrl     = typeof window !== "undefined" ? window.location.origin + "/logo-horizontal.png" : "/logo-horizontal.png";
 
   const html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Diagnóstico ${numeroOrden}</title>
   <style>
@@ -98,7 +98,7 @@ function imprimirDiagnostico(orden: any, cliente: any, vehiculo: any, diag: any)
     body{font-family:'Segoe UI',Arial,sans-serif;padding:36px;color:#1a1a1a;line-height:1.6;max-width:780px;margin:auto}
     .header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #111827;padding-bottom:18px;margin-bottom:22px;gap:20px}
     .logo-block{display:flex;align-items:center;gap:14px}
-    .logo-block img{height:58px;max-width:160px;object-fit:contain;border-radius:6px}
+    .logo-block img{height:62px;max-width:240px;object-fit:contain}
     .empresa-nombre{font-size:18px;font-weight:900;letter-spacing:-.3px;line-height:1.1}
     .empresa-meta{font-size:11px;color:#555;margin-top:4px;line-height:1.7}
     .titulo-doc{text-align:center;font-size:16px;font-weight:700;margin:0 0 18px;letter-spacing:1px;color:#1e40af;text-transform:uppercase;border:2px solid #1e40af;padding:7px;border-radius:8px}
@@ -578,7 +578,7 @@ function imprimirOrdenCompleta(
 </style></head><body>
 <div class="header">
   <div style="display:flex;align-items:center;gap:12px">
-    <img src="${window.location.origin}/logo.png" alt="Logo" style="height:60px;max-width:180px;object-fit:contain;border-radius:6px" onerror="this.style.display='none'"/>
+    <img src="${window.location.origin}/logo-horizontal.png" alt="Sólido Auto Servicio" style="height:62px;max-width:240px;object-fit:contain" onerror="this.style.display='none'"/>
     <div>
       <div style="font-size:18px;font-weight:900;letter-spacing:-0.5px">SÓLIDO AUTO SERVICIO</div>
       <div style="font-size:10px;color:#6b7280;margin-top:2px;line-height:1.4">Expertos en Mecánica &amp; Detallado<br>Tel: 849-569-2027 · Santo Domingo, Rep. Dom.</div>
